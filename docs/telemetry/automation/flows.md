@@ -120,7 +120,10 @@ A flow is versioned content. Every save is a **new version**; nothing is ever ov
 and the nodes are marked red; nothing changes. Otherwise you give a reason and:
 
 - unsaved changes are saved as a new version with the same reason,
-- the previously running version stops and the new one starts at once,
+- the previously running version stops and the new one starts when nothing of the old one runs any more (since
+  0.98.2): actions still waiting are dropped, a command or attribute write that is being sent to a device is
+  finished and recorded first (30 seconds at most), every other action in progress is cancelled. The same holds for
+  **Stop**. The old and the new version never write to a device side by side,
 - the header changes to `running vN`.
 
 A flow **sends commands** when it contains an enabled *Device command*, *Device attribute*, *Entity action*,

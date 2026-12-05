@@ -115,7 +115,8 @@ the limit.
 The start of a waiting delay is stored, so a **restart of the server does not start the delay again** (since 0.98.1):
 the alarm is raised when the delay has passed since the condition began. A waiting delay is dropped at the start when
 its rule was changed or disabled, or when the newest stored value shows that the condition ended while the server was
-down. A rule has at most one open alarm; the database guarantees it.
+down. A rule has at most one open alarm; the database guarantees it. A value that ends the condition in the very
+moment the delay runs out cancels the delay: the alarm is not raised (since 0.98.2).
 
 For conditions over several datastreams (for example "above the limit while the line runs"), use an
 [automation rule](automation-rules.md) or a flow with a *True for* node.

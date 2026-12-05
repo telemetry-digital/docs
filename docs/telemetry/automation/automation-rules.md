@@ -178,6 +178,16 @@ enabled again. Editing an approved rule's actions or conditions sends it back to
 **Disable** and **Enable** ask for a reason; a disabled rule is not evaluated and its alarms are cleared. **Revoke**
 ends the rule for good, clears its alarms and keeps it in the list as *revoked*.
 
+**Nothing of the rule runs after it is disabled, changed or revoked** (since 0.98.2):
+
+- an action that was still waiting — a notification, a webhook, a command to a device — is not run; the run history
+  shows it as *cancelled*;
+- a command that was already being sent to the device is finished and recorded first, and the *Disable* or *Revoke*
+  waits for it (20 seconds at most). A command that reached the device cannot be taken back: check the device when
+  you disable a rule in the very moment it fires;
+- before every action the server checks that this version of the rule is still active, so a rule disabled on another
+  server process is honoured too.
+
 ## The run log
 
 Below the rules, the run log lists the last 50 transitions:
