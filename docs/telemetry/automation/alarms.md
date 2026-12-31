@@ -102,8 +102,10 @@ How a high rule with warning 8, action 10 and hysteresis 0.5 behaves:
 - Only numeric values are evaluated; a value without a number is skipped.
 - One rule has at most one alarm that is not cleared. A new alarm is raised only after the previous one cleared.
 - Rule changes take effect within 30 seconds.
-- An alarm found in data that a device sends late from its offline buffer is flagged **retrospective**, so you know
-  it was not seen live.
+- Since 0.99.0 a value older than one already stored (a device sends its offline buffer) **never changes the state of an
+  alarm**: it neither raises, extends nor clears the current one. An excursion found among such values is recorded as an
+  alarm flagged **retrospective** that is already over, so you know it was not seen live.
+- Readings of a faulty sensor are not compared with the limits.
 
 ### Delay
 

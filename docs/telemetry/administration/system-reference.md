@@ -162,6 +162,9 @@ After each scheduled backup the retention rule (grandfather–father–son) dele
 newest backup is always kept. The same rule applies at the offsite target, but only to the files this server uploaded
 there — several servers may share a folder or a bucket.
 
+A backup started by hand, successful or not, never replaces the planned one (since 0.99.0). When the server was off at the
+planned time, the backup starts as soon as it runs again, at most six hours later.
+
 ### Offsite copy
 
 After every backup the **encrypted** bundle and its checksum go to the target and are read back; the copy counts only
@@ -187,13 +190,28 @@ Only a person signed in the browser can set or remove a target — not an API to
 and keys are never shown again; leaving them blank keeps the stored ones for the same host and user (SFTP) or the same
 endpoint and access key (S3).
 
+A copy counts only when both files are at the target: the bundle and its checksum file. A synchronisation completes a
+copy whose upload was interrupted (since 0.99.0).
+
 ### Restore test
 
 The newest backup — from the offsite target when one is on, otherwise from this server — is checked against its
 checksum, decrypted, checked against its manifest, restored into the temporary database `ctrl32_restoretest` and
-compared with the figures the manifest recorded (the migrations and the number of tables must be equal; a table that had
-rows must not be empty); the temporary database is then dropped. The live database is never touched. The PostgreSQL
+compared with the figures the manifest recorded; the temporary database is then dropped. The live database is never touched. The PostgreSQL
 server needs free space for one more copy of the database while the test runs.
+
+Since 0.99.0 the figures come from the **same snapshot of the database as the dump**, so they must match exactly although
+the server keeps writing during a backup:
+
+| Compared | Finds |
+|---|---|
+| migrations and the list of tables | another schema, a missing table or month |
+| the number of rows of every table | any lost or added row |
+| the first and the last time in every table with times | a missing beginning or end |
+| the content of every table up to 256 MB (a sum over all rows) | a changed value, even when the counts are equal |
+
+A larger table — usually the months of measurements — is compared by the number of rows and the times only. In a backup
+made before 0.99.0 only the schema and the numbers of organizations, users and audit entries are known; none may be lower.
 
 ![The Restore test card: schedule, last result, day of the month, time and source](img/backups-restore-test.webp)
 
@@ -262,6 +280,10 @@ A hot standby also needs `-standby-url https://<the standby>`. The local databas
 copy (its old data directory is kept aside). Too many pairing attempts from one address are refused for a minute.
 
 ### Replica list and settings
+
+*In sync* needs a proof: a measured delay within the limit, or that the replica has replayed everything known at the
+previous look. A connected replica whose delay is unknown keeps its former state, and one that stands still becomes
+*lagging* after the lag limit (since 0.99.0).
 
 The list shows *Name*, *Function*, *State* (waiting for the replica, copying with percent and time left, in sync,
 lagging, disconnected, detaching, detached, detach failed, lost, dropped), *Lag* (seconds and bytes), *Last contact*
@@ -334,6 +356,10 @@ Refusals:
 | does not match the signed manifest | a file was changed or is incomplete |
 | updates included in the licence ended | the release is newer than the licence's updates; the running system stays |
 | migration failed … restored | the previous program (and the database from the backup) came back |
+
+An installation in the history ends as *installed*, *failed* (nothing was changed), *rolled back* or **rollback failed**
+(since 0.99.0). *Rolled back* means that the previous version is back **and answers healthy**; *rollback failed* names what
+could not be put back — look at the server at once. The server administrators get an e-mail about both.
 
 ![The card Install from the distribution point: the version, the backup option and the reason](img/update-install.webp)
 

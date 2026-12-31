@@ -59,6 +59,8 @@ At most 200 units. Removing a unit ends its running batch and takes it from the 
 | Number | counted per unit: 1, 2, 3 … |
 | Code | the number from the controller, the number and name of the recipe record, or what a person typed |
 | One at a time | a batch that begins on a unit ends the one that ran |
+| The limits | a sample at the very moment one batch ends and the next begins belongs to the next one only; readings of a faulty sensor are left out (since 0.99.0) |
+| Switching the watching off and on | what the tag did meanwhile makes no batch; the watching begins anew |
 | A record | a batch is never deleted; when it ends it keeps the curves of its unit and their statistics, so the record says the same after the unit is changed |
 
 ### By hand

@@ -203,6 +203,11 @@ At most three replicas can be attached. A replica is not a backup: deleted data 
 - `/healthz` for load balancers and monitoring.
 - `/metrics` for Prometheus (needs `data.read`): data completeness, alarm latency, queues, flows, open incidents, the
   clock check.
+- What the database writes and keeps, for planning the disk (since 0.99.0, in `/metrics`): `ctrl32_db_wal_bytes_total` (the
+  write-ahead log; its rate is not the growth of the data), `ctrl32_db_wal_retained_bytes` (kept for the slowest
+  replica), `ctrl32_db_wal_archive_failures_total` and `ctrl32_db_wal_archive_age_seconds` (when archiving is on),
+  `ctrl32_db_size_bytes`, `ctrl32_replica_lag_seconds`, `ctrl32_replica_lag_bytes`, `ctrl32_disk_free_bytes` and
+  `ctrl32_disk_size_bytes`.
 - `/.well-known/security.txt` publishes `security.contact` and points to `/security-policy`, the security policy
   of the product served as plain text by every server.
 - Logs can be forwarded to syslog (`log.syslog`); the server checks its clock against NTP (`[time]`).

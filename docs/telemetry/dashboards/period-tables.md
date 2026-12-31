@@ -64,9 +64,14 @@ The default size is 6 × 5 grid cells.
 | out of limits | the number of readings below the lower or above the upper limit |
 
 **Consumption** of a meter is computed from consecutive readings: an increase counts fully; a drop to less than half
-of the previous reading is a meter reset and counts the new reading; a smaller drop counts as 0. The last reading in
-the two days before the period is the baseline, so consecutive periods add up to the total. Readings older than that
-do not serve as a baseline.
+of the previous reading is a meter reset and counts the new reading; a smaller drop counts as 0. The last good
+reading before the period is the baseline, however old it is (since 0.99.0; before, only the last two days counted), so
+consecutive periods add up to the total.
+
+**Readings of a faulty sensor are left out** of every value and only counted (since 0.99.0). When a whole period or more
+passed without readings, the increase over that time is counted in the period in which the readings go on: the total is
+right, but nobody knows how the consumption was spread. Such a value is marked and the tooltip says how much of it
+comes from the time without readings.
 
 ### Period
 
@@ -95,7 +100,10 @@ hour: choose a longer interval or a shorter period*.
 - Periods without readings stay empty.
 - Values are **red and bold** when they break a limit: a minimum below the lower limit, a maximum above the upper
   limit, *out of limits* above 0, and the average, start and end of a period with readings out of limits.
-- A `*` marks a period with a reading of doubtful quality (other than *ok* and *backfilled*); the tooltip says so.
+- A `*` marks a value that needs attention and the tooltip says why: readings of doubtful quality (other than *ok* and
+  *backfilled*), readings of a faulty sensor that were left out, or consumption from a time without readings.
+- When the clocks go back, the hour that comes twice has **two rows**, each with its offset (*02:00 +02:00* and
+  *02:00 +01:00*).
 - **Totals**: the lowest minimum, the highest maximum, the average of all readings, the first start and the last end,
   the total consumption, all samples and all readings out of limits — in bold.
 
@@ -119,6 +127,9 @@ is on. They are hidden in the editor and on public links. Every export is writte
 
 - Column headers are in the user's language (or English). With one datastream and one value the header also names
   the value; units are added in brackets, except for *samples* and *out of limits*.
+- The last column, **Quality**, says how far the values of the row can be trusted, with the same codes in every format
+  (since 0.99.0): `ok`, `no_data`, `doubtful=<samples>`, `faulty=<readings left out>`, `uncertain=<consumption from a
+  time without readings>`. With several datastreams the name stands before the code. Excel and PDF explain the codes.
 - The file name is the title, the shown range and the time of the export, for example
   `Fridge-log_2026-09_20261002-0815.xlsx`; letters with diacritics are written without them.
 - Without *Decimals* the export uses 2; samples and out of limits have none.

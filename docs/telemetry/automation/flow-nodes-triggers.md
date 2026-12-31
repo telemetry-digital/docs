@@ -18,6 +18,7 @@ Starts a message for every value stored in a datastream.
 | Setting | Type | Default | Allowed | Notes |
 |---|---|:---:|:---:|---|
 | Datastream | datastream | — | a datastream of your organization | required |
+| Which values | list | auto | auto, good, all | since 0.99.0. *auto*: values of a faulty sensor and values of the past (a device sends its buffer) start nothing, unless an expression of the flow reads `quality`; *good*: they never start it; *all*: they always do |
 | Only when the value changes | yes/no | no | — | drops a value equal to the last one this node passed |
 | At most one message every (s) | number | — | 0–86400 | values arriving sooner are dropped, not delayed; empty or 0 = no limit |
 

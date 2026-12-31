@@ -15,13 +15,18 @@ with the cost at your price per kWh, the current power and each meter's share.
 - **Every datastream in Wh, kWh or MWh** — from your own devices, Modbus or OPC UA meters, or LoRaWAN sensors.
 
 Meters are cumulative counters: consumption is the **sum of increases** between readings. A meter that drops below
-half its previous reading is taken as reset, and its new reading counts.
+half its previous reading is taken as reset, and its new reading counts. Readings of a faulty sensor are left out.
+
+Since 0.99.0 energy that flowed **while a meter gave no readings** (for a whole hour, day or month of the chart, or
+longer) is part of the total, but of no bar: nobody knows in which hours or days it flowed. Below the chart the page names
+the meter, the energy and the time, and also how many readings of a faulty sensor were left out.
 
 ## What the page shows
 
 - Consumption per **hour** (one day), per **day** (a week or a month) or per **month** (a year), in your
-  organization's time zone.
-- The **cost** at your price per kWh.
+  organization's time zone. When the clocks go back, the day has 25 bars.
+- The **cost** at your price per kWh. It is computed from the exact consumption, so a day costs the same whether you look
+  at its hours or at the month. When more is paid for the produced energy than the consumed one costs, it is negative.
 - The **current power** — the sum of all power sensors.
 - Each meter's **share** of the total.
 - **Production** (for example solar panels) in green, with the price paid for produced energy.
@@ -44,6 +49,7 @@ half its previous reading is taken as reset, and its new reading counts.
 
 - **Price per kWh** and the currency; the price paid for produced energy.
 - Each meter's **role**: consumption, production, or not counted.
+- **Count only the meters set here**: a meter added later is not counted until it gets a role.
 - A device with several energy sensors (Tasmota reports Total, Today and Yesterday) counts only the one named
   *total* unless you choose otherwise.
 

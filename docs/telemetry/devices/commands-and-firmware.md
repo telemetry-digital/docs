@@ -14,7 +14,7 @@ A command goes to an MQTT device on `d/{id}/cmd` as `{"id": "…", "m": "<method
 devices with ThingsBoard firmware receive the same command as an RPC request. An HTTP device picks it up with
 `GET /api/v1/d/cmd?wait=30`; a command is handed to **one** poll only, also when several polls run at the same
 moment (0.90.2). The device answers with the same id on `d/{id}/cmd/ack` (or
-`POST /api/v1/d/cmd/{id}/ack`). For OPC UA and Modbus devices the server performs the write itself and reads the value
+`POST /api/v1/d/cmd/{id}/ack`). For S7, OPC UA and Modbus devices the server performs the write itself and reads the value
 back.
 
 | Status | Meaning |
@@ -27,6 +27,10 @@ back.
 | expired | not acknowledged (or not approved) within the time to live |
 | rejected | a second person rejected it |
 
+- The states go one way only: a command that expired, failed or was confirmed keeps that state (since 0.99.0). An answer that
+  comes after the time to live is kept as a *late result* — the command stays expired, but you see what the device did.
+- For S7, OPC UA and Modbus the value is first rounded to what the controller can hold, then checked against the limits
+  and written. The command is *acked* only when the value read back equals it (within the *tolerance* of the tag).
 - Sending a command needs the permission `device.command` and a reason. The time to live is 1 second to 7 days
   (default 300 s), the arguments are JSON of at most 8 KiB.
 - With the organization's **four-eyes policy for commands** (*Settings → Security policy*) every command — set point,
