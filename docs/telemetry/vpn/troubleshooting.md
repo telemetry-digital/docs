@@ -93,7 +93,8 @@ the other new fields can be set afterwards with **Edit**.
 |---|---|
 | *Server agent not configured* or *not reachable* | the agent service: `systemctl status ctrl32-telemetry-agent` |
 | *Configure and enable the VPN server first* | open *Server settings*, tick *Enabled*, apply |
-| State *enabled but not running* | `journalctl -u ctrl32-telemetry-agent` and `systemctl status wg-quick@wg0`; a host without nftables support cannot start the interface |
+| State *enabled but not running* | `journalctl -u ctrl32-telemetry-agent` and `systemctl status wg-quick@wg0`; a host without nftables support cannot start the interface. On Ubuntu 26.04 versions before 0.98.3 do not start the VPN (AppArmor refuses the firewall): update the server |
+| Incident *The VPN does not work* | the server agent could not apply the VPN twice in a row (tried every five minutes); the error is in the incident. The next success resolves it |
 | Firewall *not applied* | the error next to it; the previous rules stay loaded |
 | A peer stays *offline*, *Last handshake: never* | the UDP port in the provider's firewall or the router's port forwarding, the endpoint in *Server settings*, the clock of the peer |
 | The peer connects but reaches nothing | an access rule for exactly that source, destination and port; is the peer enabled and not expired? |
